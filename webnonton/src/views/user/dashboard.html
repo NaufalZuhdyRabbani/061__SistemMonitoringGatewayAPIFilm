@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Developer Dashboard | MovieStream</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Fira+Code:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+      }
+      .code-font {
+        font-family: "Fira Code", monospace;
+      }
+      .modal-active {
+        display: flex !important;
+        animation: fadeIn 0.3s ease;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+      .glass-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+      #apiResponseArea::-webkit-scrollbar {
+        width: 4px;
+      }
+      #apiResponseArea::-webkit-scrollbar-thumb {
+        background: #475569;
+        border-radius: 10px;
+      }
+    </style>
+  </head>
+  <body class="bg-slate-950 flex min-h-screen text-slate-200">
+    <aside
+      class="w-64 bg-slate-900 border-r border-slate-800 p-6 flex flex-col hidden md:flex"
+    >
+      <div class="flex items-center gap-2 mb-10">
+        <div class="bg-red-600 p-1.5 rounded-lg font-black text-white italic">
+          M
+        </div>
+        <h2 class="text-xl font-black text-white tracking-tighter">
+          MOVIE<span class="text-red-600">API</span>
+        </h2>
+      </div>
+      <nav class="space-y-2 flex-1 text-sm font-bold">
+        <a
+          href="#"
+          class="flex items-center gap-3 p-3 bg-red-600/10 text-red-500 rounded-xl transition"
+          >API Keys & Tester</a
+        >
+      </nav>
+      <a
+        href="/auth/logout"
+        class="p-3 text-red-500 font-bold hover:bg-red-500/10 rounded-xl transition mt-auto text-center"
+        >Logout</a
+      >
+    </aside>
+
+    <main class="flex-1 p-6 md:p-10 overflow-y-auto">
+      <header class="mb-10">
+        <h1 class="text-3xl font-black text-white">
+          Developer <span class="text-red-600">Portal</span>
+        </h1>
+        <p class="text-slate-500 text-sm">
+          Welcome back,
+          <span id="username-display" class="font-bold text-slate-300"
+            >...</span
+          >
+        </p>
+      </header>
+
+      <section
+        class="bg-slate-900 border border-slate-800 p-8 rounded-[32px] mb-8"
+      >
+        <h3 class="text-xl font-bold text-white mb-6">Credential Management</h3>
+        <div id="api-section">
+          <p class="text-slate-600 italic">Verifying...</p>
+        </div>
+      </section>
+
+      <section class="mb-12">
+        <h3 class="text-2xl font-black mb-6 flex items-center gap-3 text-white">
+          <span class="w-1.5 h-6 bg-blue-600 rounded-full"></span> Live API
+          Playground
+        </h3>
+        <div class="grid lg:grid-cols-5 gap-6">
+          <div class="lg:col-span-2 glass-card p-6 rounded-[2rem]">
+            <div class="space-y-5">
+              <div>
+                <label
+                  class="block text-[10px] font-black text-slate-500 uppercase mb-2"
+                  >Endpoint</label
+                >
+                <select
+                  id="testEndpoint"
+                  class="w-full bg-slate-950 border border-slate-800 p-4 rounded-2xl text-sm text-slate-300"
+                >
+                  <option value="/api/v1/public/movies">
+                    GET /api/v1/public/movies
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label
+                  class="block text-[10px] font-black text-slate-500 uppercase mb-2"
+                  >Your API Key</label
+                >
+                <input
+                  type="text"
+                  id="testApiKeyInput"
+                  placeholder="Paste your key here"
+                  class="w-full bg-slate-950 border border-slate-800 p-4 rounded-2xl text-sm font-mono text-red-400 outline-none"
+                />
+              </div>
+              <button
+                onclick="runLiveTest()"
+                class="w-full py-4 bg-blue-600 text-white rounded-2xl font-black hover:bg-blue-700 transition uppercase text-xs"
+              >
+                Send Request
+              </button>
+            </div>
+          </div>
+          <div
+            class="lg:col-span-3 bg-slate-900 rounded-[2rem] border border-slate-800 p-1 flex flex-col min-h-[300px]"
+          >
+            <div
+              class="flex items-center justify-between px-6 py-3 border-b border-slate-800"
+            >
+              <span
+                class="text-[10px] font-black text-slate-500 uppercase tracking-widest"
+                >Response JSON</span
+              >
+              <div
+                id="testStatus"
+                class="text-[10px] font-bold px-2 py-0.5 rounded uppercase hidden"
+              ></div>
+            </div>
+            <div
+              id="apiResponseArea"
+              class="p-6 flex-1 overflow-auto code-font text-xs text-green-400"
+            >
+              <span class="text-slate-600"
+                >// Click "Send Request" to test your API key...</span
+              >
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <h3 class="text-2xl font-black mb-6 flex items-center gap-3 text-white">
+        <span class="w-1.5 h-6 bg-red-600 rounded-full"></span> Database Preview
+      </h3>
+      <div
+        id="movie-grid"
+        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10"
+      ></div>
+    </main>
+
+    <div
+      id="watchModal"
+      class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-md items-center justify-center p-4 z-50"
+    >
+      <div
+        class="bg-slate-900 border border-slate-800 p-8 rounded-[40px] w-full max-w-sm"
+      >
+        <h3 class="text-2xl font-black text-center text-white mb-2 italic">
+          Verify Access
+        </h3>
+        <p
+          id="modalMovieTitle"
+          class="text-xs text-slate-500 text-center mb-8 font-bold uppercase"
+        ></p>
+        <input
+          type="password"
+          id="inputKey"
+          placeholder="Enter API Key"
+          class="w-full p-4 bg-slate-950 border border-slate-800 rounded-2xl mb-6 text-white text-center font-mono outline-none"
+        />
+        <div class="flex flex-col gap-2">
+          <button
+            onclick="verifyAndWatch()"
+            class="w-full py-4 bg-red-600 text-white rounded-2xl font-black hover:bg-red-700 transition uppercase text-xs"
+          >
+            Authorize & Play
+          </button>
+          <button
+            onclick="closeModal()"
+            class="w-full py-3 text-slate-500 font-bold text-sm text-center"
+          >
+            Dismiss
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let userApiKey = "";
+      let selectedUrl = "";
+
+      window.onload = () => {
+        fetchUserSession();
+      };
+
+      async function fetchUserSession() {
+        try {
+          // Endpoint ini harus ada di app.js Anda
+          const res = await fetch("/api/user-session");
+          const data = await res.json();
+          if (data.loggedIn && data.user) {
+            userApiKey = data.user.api_key;
+            document.getElementById("username-display").innerText =
+              data.user.username;
+            document.getElementById("testApiKeyInput").value = userApiKey || "";
+            renderApiSection();
+            loadMovies(); // Panggil load movies setelah session didapat
+          }
+        } catch (err) {
+          console.error("Session Error:", err);
+        }
+      }
+
+      async function loadMovies() {
+        try {
+          // DISESUAIKAN: Menggunakan endpoint internal di app.js agar tidak perlu API Key di preview
+          const response = await fetch("/api/movies");
+          const movies = await response.json();
+
+          const movieGrid = document.getElementById("movie-grid");
+          if (!movies || movies.length === 0) {
+            movieGrid.innerHTML = `<p class="text-slate-600 italic col-span-full">No movies found in database.</p>`;
+            return;
+          }
+
+          movieGrid.innerHTML = movies
+            .map(
+              (movie) => `
+            <div class="bg-slate-900/50 p-4 rounded-3xl border border-slate-800 group hover:border-red-600 transition">
+              <img src="${
+                movie.poster_url
+              }" class="w-full aspect-video object-cover rounded-2xl mb-4 group-hover:scale-105 transition duration-500" />
+              <h4 class="font-bold text-white truncate text-sm">${
+                movie.title
+              }</h4>
+              <p class="text-[10px] text-slate-500 mb-4 font-mono uppercase">${
+                movie.category
+              }</p>
+              <button onclick="openModal('${movie.title.replace(
+                /'/g,
+                "\\'"
+              )}', '${movie.video_url}')" 
+                class="w-full py-2 bg-slate-800 text-slate-400 rounded-xl font-black text-[10px] uppercase hover:bg-red-600 hover:text-white transition">
+                Preview Data
+              </button>
+            </div>
+          `
+            )
+            .join("");
+        } catch (err) {
+          console.error("Load Movies Error:", err);
+        }
+      }
+
+      function openModal(title, url) {
+        selectedUrl = url;
+        document.getElementById("modalMovieTitle").innerText = title;
+        document.getElementById("watchModal").classList.add("modal-active");
+      }
+
+      function closeModal() {
+        document.getElementById("watchModal").classList.remove("modal-active");
+      }
+
+      function verifyAndWatch() {
+        const input = document.getElementById("inputKey").value.trim();
+        if (input === userApiKey) {
+          window.open(selectedUrl, "_blank");
+          closeModal();
+        } else {
+          alert("❌ Unauthorized: Invalid API Key.");
+        }
+      }
+
+      async function runLiveTest() {
+        const endpoint = document.getElementById("testEndpoint").value;
+        const inputKey = document
+          .getElementById("testApiKeyInput")
+          .value.trim();
+        const responseArea = document.getElementById("apiResponseArea");
+        const statusBadge = document.getElementById("testStatus");
+
+        if (!inputKey) return alert("Please provide an API Key");
+
+        responseArea.innerHTML = `<span class="text-blue-400 animate-pulse italic">Sending request...</span>`;
+
+        try {
+          const res = await fetch(endpoint, {
+            headers: {
+              "x-api-key": inputKey,
+              "ngrok-skip-browser-warning": "true", // Tambahan agar tidak kena warning Ngrok
+            },
+          });
+          const data = await res.json();
+
+          statusBadge.classList.remove("hidden");
+          statusBadge.innerText = `${res.status} ${res.statusText}`;
+          statusBadge.className = res.ok
+            ? "text-[10px] font-bold px-2 py-0.5 rounded text-green-500 bg-green-500/10"
+            : "text-[10px] font-bold px-2 py-0.5 rounded text-red-500 bg-red-500/10";
+
+          responseArea.innerHTML = `<pre>${JSON.stringify(
+            data,
+            null,
+            2
+          )}</pre>`;
+        } catch (err) {
+          responseArea.innerHTML = `<span class="text-red-500">Error: ${err.message}</span>`;
+        }
+      }
+
+      function renderApiSection() {
+        const apiSection = document.getElementById("api-section");
+        if (userApiKey) {
+          apiSection.innerHTML = `
+            <div class="flex flex-col md:flex-row items-center gap-3 bg-slate-950 p-3 rounded-2xl border border-slate-800">
+              <input type="text" value="${userApiKey}" id="apiInput" readonly class="bg-transparent flex-1 px-4 py-2 font-mono text-red-500 outline-none text-sm" />
+              <div class="flex gap-2 w-full md:w-auto">
+                <button onclick="copyKey()" class="flex-1 bg-white text-slate-950 px-6 py-2 rounded-xl font-black text-xs uppercase hover:bg-slate-200 transition">Copy</button>
+                <button onclick="generateKey()" class="bg-slate-800 text-slate-400 px-4 py-2 rounded-xl text-xs hover:bg-red-600 hover:text-white transition">Rotate Key</button>
+              </div>
+            </div>`;
+        } else {
+          apiSection.innerHTML = `<button onclick="generateKey()" class="bg-red-600 px-8 py-4 rounded-2xl font-black text-xs uppercase tracking-widest">Generate Production Key</button>`;
+        }
+      }
+
+      async function generateKey() {
+        try {
+          const res = await fetch("/user/generate-key", { method: "POST" });
+          const data = await res.json();
+          if (data.success) {
+            userApiKey = data.apiKey;
+            document.getElementById("testApiKeyInput").value = userApiKey;
+            renderApiSection();
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      function copyKey() {
+        const input = document.getElementById("apiInput");
+        navigator.clipboard.writeText(input.value);
+        alert("Copied to clipboard!");
+      }
+    </script>
+  </body>
+</html>
